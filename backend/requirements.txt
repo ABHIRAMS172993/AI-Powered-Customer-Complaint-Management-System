@@ -1,0 +1,13 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+langgraph>=0.2.20
+langchain-groq>=0.1.9
+langchain-core>=0.2.39
+pydantic>=2.8.0
+pydantic-settings>=2.4.0
+pypdf>=4.3.0
+python-multipart>=0.0.9
+sqlalchemy>=2.0.30
+pymysql>=1.1.1
+python-dotenv>=1.0.1
+cryptography>=43.0.0

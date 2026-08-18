@@ -1,0 +1,14 @@
+From: quality@abcformulations.com
+To: complaints@pharma-mfg.com
+Subject: Defect Notification - Metformin HCl API Batch MFH260712A
+
+Dear Quality Assurance Team,
+
+During receiving inspection of Metformin Hydrochloride API (Grade IP/BP), our warehouse staff identified foreign matter contamination inside drum container #1 (25 kg HDPE Drum).
+Manufacturing Date: 25 June 2026.
+Lot Number: MFH260712A.
+
+Please quarantine the affected batch and provide initial risk assessment and CAPA immediately.
+
+Regards,
+ABC Formulations Ltd.

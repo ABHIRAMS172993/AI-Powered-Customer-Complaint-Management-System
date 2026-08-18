@@ -1,0 +1,8 @@
+Prompt 1 (Initial Report):
+Apollo Pharmacy reported discolored capsules in Amoxicillin Capsules 500 mg. Batch number AMX240602. Manufacturing date March 2026. Expiry date February 2028. Please log this complaint
+
+Prompt 2 (Interactive Correction):
+ah sorry the batch number is BMX240602 and affected quantity is 48 capcules
+
+Prompt 3 (API Correction Alternative):
+ah sorry the batch number is CHG 260712A and affected quantity is 50 kg (2 HDPE Drum)
