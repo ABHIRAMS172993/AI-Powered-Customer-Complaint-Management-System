@@ -18,9 +18,15 @@ const initialFormData = {
   severity: '',
   suggestedNextAction: '',
   initialRiskAssessment: '',
+  completenessScore: 0,
+  missingFields: [],
+  potentialRootCauses: [],
+  capaRecommendations: [],
+  executiveSummary: '',
+  isRecurringBatch: false,
+  duplicateAlert: '',
 };
 
-// Async Thunk: Process Text or Correction Prompt
 export const processChatPrompt = createAsyncThunk(
   'complaint/processChatPrompt',
   async ({ prompt, currentData }, { rejectWithValue }) => {
@@ -41,7 +47,6 @@ export const processChatPrompt = createAsyncThunk(
   }
 );
 
-// Async Thunk: Process Uploaded Document (PDF/Text)
 export const processDocumentUpload = createAsyncThunk(
   'complaint/processDocumentUpload',
   async ({ file, currentData }, { rejectWithValue }) => {
@@ -65,7 +70,6 @@ export const processDocumentUpload = createAsyncThunk(
   }
 );
 
-// Async Thunk: Commit to QMS Ledger
 export const commitComplaint = createAsyncThunk(
   'complaint/commitComplaint',
   async (formData, { rejectWithValue }) => {
@@ -79,8 +83,7 @@ export const commitComplaint = createAsyncThunk(
         const errorData = await response.json().catch(() => ({}));
         throw new Error(errorData.detail || 'Failed to commit complaint');
       }
-      const data = await response.json().catch(() => null);
-      return data || { message: 'Complaint successfully committed to QMS Ledger!' };
+      return await response.json();
     } catch (err) {
       return rejectWithValue(err.message || 'Failed to commit record to database');
     }
@@ -91,12 +94,13 @@ const complaintSlice = createSlice({
   name: 'complaint',
   initialState: {
     formData: initialFormData,
+    downloadUrl: null,
+    lastCommittedId: null,
     messages: [
       {
         id: 1,
         sender: 'ai',
-        type: 'initial',
-        text: 'Ready to process new complaints. You can paste the raw email from the customer, or upload a PDF of the complaint report. I will extract the data and run the initial risk assessment.',
+        text: 'Ready to process complaints. Paste customer text or upload a PDF report.',
       },
     ],
     isProcessing: false,
@@ -105,12 +109,18 @@ const complaintSlice = createSlice({
   reducers: {
     resetComplaintState: (state) => {
       state.formData = initialFormData;
+      state.downloadUrl = null;
+      state.lastCommittedId = null;
       state.error = null;
+    },
+    updateFormField: (state, action) => {
+      const { field, value } = action.payload;
+      state.formData[field] = value;
     },
   },
   extraReducers: (builder) => {
     builder
-      // Chat Prompt Handling
+      // Chat Prompt
       .addCase(processChatPrompt.pending, (state, action) => {
         state.isProcessing = true;
         state.error = null;
@@ -134,7 +144,7 @@ const complaintSlice = createSlice({
         state.error = action.payload;
       })
 
-      // Document Upload Handling
+      // Doc Upload
       .addCase(processDocumentUpload.pending, (state, action) => {
         state.isProcessing = true;
         state.error = null;
@@ -158,17 +168,23 @@ const complaintSlice = createSlice({
         state.error = action.payload;
       })
 
-      // Commit Handling
+      // Commit to Database
       .addCase(commitComplaint.pending, (state) => {
         state.isProcessing = true;
         state.error = null;
       })
       .addCase(commitComplaint.fulfilled, (state, action) => {
         state.isProcessing = false;
+        // ── Explicitly set the download URL in Redux state ──
+        const complaintId = action.payload?.complaint_id;
+        state.lastCommittedId = complaintId;
+        state.downloadUrl = action.payload?.download_url || `http://127.0.0.1:8000/api/export-pdf/${complaintId}`;
+
         state.messages.push({
           id: Date.now(),
           sender: 'ai',
-          text: action.payload?.message || 'Complaint successfully recorded in the QMS Ledger.',
+          text: action.payload?.message || 'Complaint recorded successfully in QMS Ledger.',
+          downloadUrl: state.downloadUrl,
         });
       })
       .addCase(commitComplaint.rejected, (state, action) => {
@@ -178,5 +194,5 @@ const complaintSlice = createSlice({
   },
 });
 
-export const { resetComplaintState } = complaintSlice.actions;
+export const { resetComplaintState, updateFormField } = complaintSlice.actions;
 export default complaintSlice.reducer;
